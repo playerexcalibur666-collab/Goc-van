@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Văn Học Trẻ</title>
+<style>
+    body {
+        margin: 0;
+        font-family: "Segoe UI", sans-serif;
+        background: #f0f2f5;
+        transition: background 0.3s, color 0.3s;
+    }
+
+    body.dark {
+        background: #1e1e1e;
+        color: #e0e0e0;
+    }
+
+    header {
+        background: #ffffff;
+        text-align: center;
+        padding: 25px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        position: relative;
+    }
+
+    body.dark header {
+        background: #2a2a2a;
+    }
+
+    header h1 {
+        margin: 0;
+        font-size: 40px;
+    }
+
+    header p {
+        margin: 5px 0 0;
+        color: #7f8c8d;
+    }
+
+    .toggle-theme {
+        position: absolute;
+        right: 20px;
+        top: 20px;
+        border: none;
+        background: none;
+        font-size: 14px;
+        cursor: pointer;
+    }
+
+    .container {
+        max-width: 900px;
+        margin: 30px auto;
+        padding: 20px;
+    }
+
+    .post-form {
+        background: #ffffff;
+        padding: 18px 20px;
+        border-radius: 12px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+    }
+
+    body.dark .post-form {
+        background: #2a2a2a;
+    }
+
+    /* 🔥 HOVER UI TRỞ LẠI – KHÔNG LÒI */
+    .post-form input,
+    .post-form select,
+    .post-form textarea {
+        width: 100%;
+        margin-bottom: 15px;
+        padding: 12px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        font-size: 14px;
+        transition: box-shadow 0.2s, border-color 0.2s;
+    }
+
+    .post-form input:hover,
+    .post-form select:hover,
+    .post-form textarea:hover,
+    .post-form input:focus,
+    .post-form select:focus,
+    .post-form textarea:focus {
+        border-color: #3498db;
+        box-shadow: 0 6px 14px rgba(0,0,0,0.15);
+        outline: none;
+    }
+
+    .post-form textarea {
+        height: 200px;
+    }
+
+    .post-form button {
+        background: #3498db;
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 8px;
+        font-size: 16px;
+        cursor: pointer;
+    }
+
+    .post {
+        background: #ffffff;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+        margin-bottom: 25px;
+    }
+
+    body.dark .post {
+        background: #2a2a2a;
+    }
+
+    .meta {
+        font-size: 14px;
+        color: #7f8c8d;
+    }
+
+    .time {
+        font-size: 13px;
+        color: #95a5a6;
+        margin-bottom: 8px;
+    }
+
+    .actions button {
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: 14px;
+        padding: 0;
+    }
+
+    .comment {
+        margin-top: 8px;
+        padding: 8px;
+        background: #f6f7f8;
+        border-radius: 6px;
+        font-size: 14px;
+    }
+
+    body.dark .comment {
+        background: #3a3a3a;
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>📚 Văn Học Trẻ</h1>
+    <p>Nơi Văn học bắt đầu</p>
+    <button class="toggle-theme">Dark mode 🌙</button>
+</header>
+
+<div class="container">
+    <div class="post-form">
+        <input type="text" id="author" placeholder="Tên của bạn">
+        <select id="category">
+            <option>Nghị luận văn học</option>
+            <option>Nghị luận xã hội</option>
+            <option>Phân tích tác phẩm</option>
+            <option>Tản văn</option>
+            <option>Khác</option>
+        </select>
+        <input type="text" id="title" placeholder="Tiêu đề bài viết">
+        <textarea id="content" maxlength="30000" placeholder="Nội dung bài viết (tối đa 30.000 chữ)"></textarea>
+        <button id="postBtn">Đăng bài</button>
+    </div>
+    <div id="posts"></div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+    const authorInput   = document.getElementById("author");
+    const categoryInput = document.getElementById("category");
+    const titleInput    = document.getElementById("title");
+    const contentInput  = document.getElementById("content");
+    const postBtn       = document.getElementById("postBtn");
+    const toggleBtn     = document.querySelector(".toggle-theme");
+    const postsBox      = document.getElementById("posts");
+
+    toggleBtn.onclick = () => {
+        document.body.classList.toggle("dark");
+        toggleBtn.innerText = document.body.classList.contains("dark")
+            ? "Light mode ☀️"
+            : "Dark mode 🌙";
+    };
+
+    postBtn.onclick = addPost;
+
+    function timeAgo(ts) {
+        const s = Math.floor((Date.now() - ts) / 1000);
+        if (s < 60) return "vừa xong";
+        if (s < 3600) return Math.floor(s / 60) + " phút trước";
+        if (s < 86400) return Math.floor(s / 3600) + " giờ trước";
+        return Math.floor(s / 86400) + " ngày trước";
+    }
+
+    function addPost() {
+        const author   = authorInput.value.trim();
+        const category = categoryInput.value;
+        const title    = titleInput.value.trim();
+        const content  = contentInput.value.trim();
+
+        if (!author || !title || !content) {
+            alert("Vui lòng nhập đầy đủ thông tin!");
+            return;
+        }
+
+        const time = Date.now();
+
+        const post = document.createElement("div");
+        post.className = "post";
+        post.dataset.time = time;
+
+        post.innerHTML = `
+            <h2>${title}</h2>
+            <div class="meta">✍ ${author} • 📚 ${category}</div>
+            <div class="time">${timeAgo(time)}</div>
+            <p>${content.replace(/\n/g, "<br>")}</p>
+
+            <div class="actions">
+                <button onclick="likePost(this)" data-liked="false">
+                    🤍 <span>0</span>
+                </button>
+            </div>
+
+            <input type="text" placeholder="Viết bình luận..." 
+                   onkeypress="addComment(event, this)">
+            <div class="comments"></div>
+        `;
+
+        postsBox.prepend(post);
+        titleInput.value = "";
+        contentInput.value = "";
+    }
+
+    setInterval(() => {
+        document.querySelectorAll(".post").forEach(p => {
+            p.querySelector(".time").innerText = timeAgo(p.dataset.time);
+        });
+    }, 30000);
+});
+
+function likePost(btn) {
+    const span = btn.querySelector("span");
+    const liked = btn.dataset.liked === "true";
+    span.innerText = liked ? +span.innerText - 1 : +span.innerText + 1;
+    btn.dataset.liked = !liked;
+    btn.innerHTML = (liked ? "🤍" : "❤️") + ` <span>${span.innerText}</span>`;
+}
+
+function addComment(e, input) {
+    if (e.key === "Enter" && input.value.trim()) {
+        const author = document.getElementById("author").value || "Ẩn danh";
+        const c = document.createElement("div");
+        c.className = "comment";
+        c.innerHTML = `● <strong>${author}:</strong> ${input.value}`;
+        input.nextElementSibling.appendChild(c);
+        input.value = "";
+    }
+}
+</script>
+
+
+</body>
+</html>
+
